@@ -64,10 +64,11 @@ def pick_model(models):
     return chat_models[0]
 
 
-def call_ollama(model, log_line):
+def chat(model, prompt):
+    """Send one user prompt to a local Ollama chat model and return the raw text reply."""
     payload = {
         "model": model,
-        "messages": [{"role": "user", "content": PROMPT.format(log_line=log_line)}],
+        "messages": [{"role": "user", "content": prompt}],
         "stream": False,
         "think": False,  # skip reasoning traces on models that support it
         "options": {"temperature": 0},
@@ -77,6 +78,10 @@ def call_ollama(model, log_line):
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as resp:
         return json.load(resp)["message"]["content"]
+
+
+def call_ollama(model, log_line):
+    return chat(model, PROMPT.format(log_line=log_line))
 
 
 def extract_json(text):
