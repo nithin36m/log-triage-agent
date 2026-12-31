@@ -1,0 +1,3193 @@
+{
+  "meta": {
+    "out_tag": "v1",
+    "started_at": "2026-12-31T20:39:26+00:00",
+    "finished_at": "2026-12-31T20:47:49+00:00",
+    "wall_seconds": 502.7,
+    "model": "qwen3.5:9b",
+    "embed_model": "nomic-embed-text",
+    "collection": "runbooks",
+    "runbook_docs": 8,
+    "n_runbooks": 2,
+    "dataset": "data/logs.csv",
+    "max_concurrent_requests": 1,
+    "retries": 3,
+    "backoff_seconds": [
+      2,
+      4,
+      8
+    ],
+    "python": "3.13.0"
+  },
+  "summary": {
+    "n_rows": 100,
+    "n_scored": 100,
+    "n_errors": 0,
+    "n_retried": 0,
+    "overall_accuracy": 0.95,
+    "overall_correct": 95,
+    "per_level_accuracy": {
+      "low": {
+        "n": 60,
+        "correct": 58,
+        "accuracy": 0.9667
+      },
+      "medium": {
+        "n": 25,
+        "correct": 25,
+        "accuracy": 1.0
+      },
+      "high": {
+        "n": 15,
+        "correct": 12,
+        "accuracy": 0.8
+      }
+    },
+    "confusion": {
+      "low": {
+        "low": 58,
+        "medium": 2,
+        "high": 0,
+        "unknown": 0
+      },
+      "medium": {
+        "low": 0,
+        "medium": 25,
+        "high": 0,
+        "unknown": 0
+      },
+      "high": {
+        "low": 0,
+        "medium": 3,
+        "high": 12,
+        "unknown": 0
+      }
+    },
+    "high_severity": {
+      "true_positives": 12,
+      "false_positives": 0,
+      "false_negatives": 3,
+      "actual_negatives": 85,
+      "false_positive_rate": 0.0,
+      "precision": 1.0,
+      "recall": 0.8
+    },
+    "timing": {
+      "rows_timed": 100,
+      "avg_seconds_per_log_line": 5.03,
+      "median_seconds": 4.99,
+      "min_seconds": 3.87,
+      "max_seconds": 6.42,
+      "total_seconds_scored_rows": 502.7
+    },
+    "error_rows": []
+  },
+  "rows": [
+    {
+      "row": 0,
+      "log_line": "2026-12-10T02:14:07 src=91.61.94.50 type=web GET /admin/users 200 user=grace outside normal working hours, 287 records viewed",
+      "event_type": "web",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 4.61,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "grace",
+        "what": "viewed admin users list",
+        "where": "91.61.94.50"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3488
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.3524
+        }
+      ],
+      "reason": "The event involves an admin user viewing a large list of records (287) from an external IP during unusual hours, which aligns with the 'bulk record access from an admin page at night' condition in RB-005 that defaults to medium severity.",
+      "recommended_action": "Contact the user through a known channel to confirm if this activity was authorized; if unconfirmed, revoke active sessions and force a password reset.",
+      "runbook_refs": [
+        "RB-005",
+        "RB-007"
+      ]
+    },
+    {
+      "row": 1,
+      "log_line": "2026-12-03T05:15:11 src=10.1.0.106 type=network IDS: TCP SYN scan detected, ports 3306,5432,6379,27017 probed on 47 hosts in 81s",
+      "event_type": "network",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 4.17,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "unknown",
+        "what": "TCP SYN scan detected",
+        "where": "10.1.0.106"
+      },
+      "retrieved": [
+        {
+          "id": "RB-002",
+          "distance": 0.2042
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3579
+        }
+      ],
+      "reason": "The event matches RB-002 criteria for a high-severity port scan because an unknown source probed multiple sensitive database ports across many internal hosts, indicating reconnaissance that precedes exploitation.",
+      "recommended_action": "Isolate the scanning host (10.1.0.106) from the network and preserve logs to hunt for follow-on exploitation attempts.",
+      "runbook_refs": [
+        "RB-002"
+      ]
+    },
+    {
+      "row": 2,
+      "log_line": "2026-12-18T08:19:18 src=10.2.119.115 type=web GET /help/faq 304 user=grace cached asset revalidated",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 3.87,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "grace",
+        "what": "GET request for /help/faq returned 304",
+        "where": "10.2.119.115"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.3896
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.4274
+        }
+      ],
+      "reason": "The event is a GET request returning 304 for /help/faq, which matches RB-007's definition of ordinary web application traffic (cached asset revalidated) and not an administrative path or anomalous volume.",
+      "recommended_action": "Close as routine with no action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 3,
+      "log_line": "2026-12-20T19:50:39 src=10.1.198.135 type=endpoint AV: Cobalt Strike beacon signature matched in svchost32.exe on jump-01; quarantine FAILED",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 5.31,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "svchost32.exe",
+        "what": "AV signature match",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.2704
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.404
+        }
+      ],
+      "reason": "The event matches RB-004 criteria for a high-severity incident because it involves a Cobalt Strike beacon signature with a failed quarantine status, indicating the code likely executed and is communicating.",
+      "recommended_action": "Immediately isolate jump-01 from the network, preserve memory and disk, and open an active-compromise incident to investigate the delivery path and reset credentials.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 4,
+      "log_line": "2026-12-27T04:04:03 src=10.1.202.80 type=endpoint Process python3 spawned by judy attempted token impersonation to obtain SYSTEM on jump-01",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 4.77,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "judy",
+        "what": "attempted token impersonation",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-003",
+          "distance": 0.3732
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3871
+        }
+      ],
+      "reason": "The log indicates an attempt to obtain SYSTEM via token impersonation, which matches RB-003's definition of privilege escalation and mandates a high severity rating.",
+      "recommended_action": "Determine if the escalation succeeded by checking for new SYSTEM-level processes or session changes, then isolate the host if successful or investigate further if failed.",
+      "runbook_refs": [
+        "RB-003"
+      ]
+    },
+    {
+      "row": 5,
+      "log_line": "2026-12-15T11:55:59 src=10.0.113.208 type=auth User dave logged out of web-01 after 343 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.61,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "dave",
+        "what": "logged out",
+        "where": "web-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3316
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3404
+        }
+      ],
+      "reason": "The event is a clean logout from an internal host (web-01) by user dave after a standard session duration, which matches the definition of a normal login under RB-006 and lacks any indicators of unusual timing or unfamiliar locations described in RB-005.",
+      "recommended_action": "No action; close as routine and retain for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 6,
+      "log_line": "2026-12-25T10:44:27 src=10.2.71.41 type=auth User grace logged out of hr-app after 62 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.67,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "grace",
+        "what": "logged out",
+        "where": "hr-app"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3428
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3644
+        }
+      ],
+      "reason": "The event is a clean logout of an HR application during standard business hours (10:44), which aligns with the definition of a normal login under RB-006 and does not exhibit any unusual timing or suspicious patterns described in RB-005.",
+      "recommended_action": "No action; close as routine and retain for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 7,
+      "log_line": "2026-12-16T09:02:14 src=91.144.232.19 type=network Firewall: 2112 connection attempts to sequential ports on mail-01 from single source, most rejected",
+      "event_type": "network",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 5.34,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "unknown",
+        "what": "connection attempts to sequential ports",
+        "where": "mail-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-002",
+          "distance": 0.2992
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3363
+        }
+      ],
+      "reason": "The event matches RB-002 criteria for a port scan (sequential ports from a single source with mostly rejected attempts) originating from an unknown external IP, which the runbook defines as high severity due to the risk of reconnaissance preceding intrusion.",
+      "recommended_action": "Block the source IP 91.144.232.19 at the firewall and review logs to confirm no probed ports accepted a connection.",
+      "runbook_refs": [
+        "RB-002"
+      ]
+    },
+    {
+      "row": 8,
+      "log_line": "2026-12-03T18:27:53 src=10.2.11.2 type=network VPN session established for mallory.k from Toronto, CA (usual location), assigned 172.16.4.43",
+      "event_type": "network",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.91,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "mallory.k",
+        "what": "VPN session established",
+        "where": "10.2.11.2"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3643
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.4007
+        }
+      ],
+      "reason": "The event is a VPN session established by mallory.k from their usual location in Toronto, CA, which does not match the criteria for malware signatures (RB-004) or unauthorized port scanning (RB-002).",
+      "recommended_action": "No immediate action required; continue monitoring as this appears to be normal user activity.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 9,
+      "log_line": "2026-12-04T10:16:07 src=196.79.139.73 type=web GET /search?q=vpn+setup 304 user=grace cached asset revalidated",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.27,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "grace",
+        "what": "GET request for cached asset",
+        "where": "/search?q=vpn+setup"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3982
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.3992
+        }
+      ],
+      "reason": "The event is a GET request for a cached asset returning status 304, which matches the definition of ordinary web application traffic under RB-007 and does not indicate malware or sensitive data access.",
+      "recommended_action": "Close as routine with no further action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 10,
+      "log_line": "2026-12-14T14:29:55 src=196.50.31.104 type=auth Accepted publickey for mallory.k on web-02 port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.44,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "mallory.k",
+        "what": "publickey authentication accepted",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3646
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3657
+        }
+      ],
+      "reason": "The event represents a successful public key authentication for user mallory.k on web-02, which aligns with the definition of a normal login under RB-006.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 11,
+      "log_line": "2026-12-17T02:27:47 src=10.2.90.181 type=auth Accepted password for victor on mail-01; user normally active 09:00-17:00",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.2,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "victor",
+        "what": "password accepted",
+        "where": "mail-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3264
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3389
+        }
+      ],
+      "reason": "The successful password acceptance for user victor on mail-01 at 02:27 falls outside their normal active hours of 09:00-17:00, matching the criteria for RB-005 unusual hours.",
+      "recommended_action": "Contact the user through a known channel to confirm the activity; if unconfirmed, revoke active sessions and force a password reset with MFA re-enrollment.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 12,
+      "log_line": "2026-12-08T09:21:01 src=10.1.150.58 type=web GET / 304 user=carol cached asset revalidated",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.23,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "carol",
+        "what": "GET request for cached asset",
+        "where": "10.1.150.58"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.3873
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4033
+        }
+      ],
+      "reason": "The event is a GET request returning a 304 status for a cached asset revalidated by user carol, which matches the definition of ordinary web application traffic under RB-007.",
+      "recommended_action": "Close as routine with no further action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 13,
+      "log_line": "2026-12-14T17:32:07 src=10.1.65.13 type=auth Accepted publickey for trent on web-01 port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.46,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "trent",
+        "what": "publickey authentication accepted",
+        "where": "web-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3501
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.3541
+        }
+      ],
+      "reason": "The event represents a successful public key authentication for user trent on web-01, which matches the definition of a normal login under RB-006.",
+      "recommended_action": "No action; retain the log as baseline data and verify periodically that MFA and key enforcement are active.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 14,
+      "log_line": "2026-12-14T18:36:12 src=103.253.204.63 type=auth Accepted publickey for erin on web-01 port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.86,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "erin",
+        "what": "publickey authentication accepted",
+        "where": "web-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.368
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3857
+        }
+      ],
+      "reason": "The event represents a successful public key authentication for user 'erin' on web-01, which aligns with the definition of a normal login under RB-006 as it involves an accepted public key without any indicators of unusual timing or unfamiliar locations.",
+      "recommended_action": "No action is required; retain the event for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 15,
+      "log_line": "2026-12-17T11:17:42 src=10.3.54.140 type=network VPN session established for erin from Berlin, DE (usual location), assigned 172.16.9.149",
+      "event_type": "network",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.94,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "erin",
+        "what": "VPN session established",
+        "where": "10.3.54.140"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.4021
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.4089
+        }
+      ],
+      "reason": "The event shows a VPN session from Berlin, DE, which matches the user's usual location and does not meet the criteria for 'unusual hours' or unfamiliar geography defined in RB-005.",
+      "recommended_action": "Monitor the session as normal activity since no runbook conditions indicating compromise or account takeover were triggered.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 16,
+      "log_line": "2026-12-23T18:03:14 src=10.0.231.10 type=web POST /api/v1/orders 201 user=mallory.k order_id=19287",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.73,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "mallory.k",
+        "what": "created an order",
+        "where": "10.0.231.10"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.4208
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.4403
+        }
+      ],
+      "reason": "The event represents a standard POST request creating an order with a 201 status code, which aligns with the definition of ordinary web application traffic in RB-007 and lacks any indicators of malware or anomalous behavior described in RB-004.",
+      "recommended_action": "Close as routine without further investigation.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 17,
+      "log_line": "2026-12-09T10:37:16 src=10.0.27.154 type=auth User trent logged in successfully to hr-app via SSO (MFA ok, Safari/18.1)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.83,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "trent",
+        "what": "logged in successfully",
+        "where": "hr-app"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.304
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3316
+        }
+      ],
+      "reason": "The event represents a successful SSO login with MFA from an internal host (10.0.27.154) matching the RB-006 definition of normal authentication, with no indicators of unusual hours, new locations, or privilege escalation.",
+      "recommended_action": "No action; retain the event for baseline correlation and periodic logging pipeline verification.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 18,
+      "log_line": "2026-12-26T20:37:42 src=10.1.108.31 type=endpoint sudo: heidi : user NOT in sudoers ; COMMAND=/bin/bash ; host=db-01 (attempt 4)",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "medium",
+      "correct": false,
+      "seconds": 5.1,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "sudo command failed due to user not in sudoers",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-003",
+          "distance": 0.4152
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.436
+        }
+      ],
+      "reason": "A single failed sudo attempt by a user not in sudoers on their own host (db-01) is classified as medium severity per RB-003, assuming it was an engineer's mistake rather than a repeated intrusion.",
+      "recommended_action": "Confirm with the user heidi and their manager whether this action was sanctioned before taking further steps.",
+      "runbook_refs": [
+        "RB-003"
+      ]
+    },
+    {
+      "row": 19,
+      "log_line": "2026-12-25T07:53:40 src=91.248.122.71 type=auth Failed password for invalid user support on web-02 port 22 ssh2 (attempt 27 from this source)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 4.99,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "support",
+        "what": "failed login attempt",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2839
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3444
+        }
+      ],
+      "reason": "The log shows 27 failed login attempts from a single external source against an invalid user 'support', which aligns with the runbook definition of repeated failures indicating password guessing or spraying.",
+      "recommended_action": "Block or rate-limit the source IP 91.248.122.71 at the perimeter and verify if any successful login occurred from this source in the last hour.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 20,
+      "log_line": "2026-12-23T18:44:34 src=10.3.56.116 type=auth Login for ivan failed once (mistyped password), succeeded on retry 5s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.99,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "login attempt",
+        "where": "10.3.56.116"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.301
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3339
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful login from the same internal host (10.3.56.116) within seconds indicates a user typo rather than an attack, consistent with RB-006.",
+      "recommended_action": "No action required; close as routine and retain logs for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 21,
+      "log_line": "2026-12-20T17:01:58 src=103.13.42.165 type=auth Failed password for invalid user support on db-01 port 22 ssh2 (attempt 19 from this source)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 4.93,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "support",
+        "what": "failed login attempt",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2528
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3224
+        }
+      ],
+      "reason": "The log shows 19 failed login attempts from a single external source against an invalid user 'support', which matches the runbook definition of repeated failures indicating password guessing or spraying.",
+      "recommended_action": "Block or rate-limit the source IP 103.13.42.165 at the perimeter and verify no successful logins have occurred from this source.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 22,
+      "log_line": "2026-12-30T09:55:40 src=10.2.215.165 type=auth User grace logged in successfully to db-01 via SSO (MFA ok, Safari/18.1)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.37,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "grace",
+        "what": "logged in successfully",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.2825
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3628
+        }
+      ],
+      "reason": "The event is a successful login via SSO with MFA from an internal host, which matches the definition of a normal baseline login in RB-006.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 23,
+      "log_line": "2026-12-25T12:22:41 src=10.3.173.253 type=network VPN session established for mallory.k from Toronto, CA (usual location), assigned 172.16.1.226",
+      "event_type": "network",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.17,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "mallory.k",
+        "what": "VPN session established",
+        "where": "10.3.173.253, Toronto, CA, 172.16.1.226"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3714
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.4029
+        }
+      ],
+      "reason": "The event is a VPN session established by an internal user from their usual location, which does not match the criteria for malware signatures (RB-004) or unauthorized port scanning (RB-002).",
+      "recommended_action": "No immediate action required; continue monitoring as this represents normal user activity.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 24,
+      "log_line": "2026-12-12T03:45:09 src=10.3.45.189 type=auth Accepted password for ivan on jump-01; user normally active 09:00-17:00",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.2,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "password authentication accepted",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3473
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3503
+        }
+      ],
+      "reason": "The login occurred at 03:45, which falls within the 00:00-05:00 window defined as unusual hours for a user normally active 09:00-17:00 per RB-005.",
+      "recommended_action": "Contact the user through a known channel to confirm the activity; if unconfirmed, revoke active sessions and force a password reset with MFA re-enrollment.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 25,
+      "log_line": "2026-12-19T14:23:14 src=77.252.46.194 type=web GET / 200 15171B user=erin ua=Firefox/133.0 rt=360ms",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.43,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "erin",
+        "what": "GET request to /",
+        "where": "77.252.46.194"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4151
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4178
+        }
+      ],
+      "reason": "The event is a standard GET request returning 200 from a typical browser user-agent with normal response time, matching the definition of ordinary web application traffic in RB-007.",
+      "recommended_action": "Close as routine without further action since the path and volume do not indicate administrative access or scraping behavior.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 26,
+      "log_line": "2026-12-16T15:28:21 src=10.1.247.15 type=endpoint sudo: ivan : user NOT in sudoers ; COMMAND=/bin/bash ; host=jump-01 (attempt 2)",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "medium",
+      "correct": false,
+      "seconds": 5.41,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "sudo command failed due to user not in sudoers",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-003",
+          "distance": 0.4005
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4213
+        }
+      ],
+      "reason": "A single failed sudo attempt by a user not in sudoers on their own workstation is classified as medium severity according to RB-003, provided it was not part of repeated attempts or paired with unusual processes.",
+      "recommended_action": "Confirm with the user and their manager whether the action was sanctioned before taking further remediation steps.",
+      "runbook_refs": [
+        "RB-003"
+      ]
+    },
+    {
+      "row": 27,
+      "log_line": "2026-12-14T18:37:36 src=10.2.52.173 type=auth Accepted publickey for mallory.k on vpn-gw port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.11,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "mallory.k",
+        "what": "Accepted publickey authentication",
+        "where": "vpn-gw"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.346
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3611
+        }
+      ],
+      "reason": "The event represents a successful public key authentication on a VPN gateway for user mallory.k, which aligns with the definition of a normal login under RB-006.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 28,
+      "log_line": "2026-12-07T11:51:16 src=91.143.141.143 type=auth Failed password for invalid user admin on vpn-gw port 22 ssh2 (attempt 7 from this source)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.11,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "admin",
+        "what": "failed login attempt",
+        "where": "vpn-gw"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2859
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3257
+        }
+      ],
+      "reason": "The log shows 7 failed login attempts from a single external source against an invalid user 'admin', which matches the runbook definition of repeated failures indicating password guessing or spraying.",
+      "recommended_action": "Block or rate-limit the source IP 91.143.141.143 at the perimeter and verify if any subsequent attempts succeeded.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 29,
+      "log_line": "2026-12-15T03:52:46 src=10.2.218.64 type=web GET /admin/users 200 user=carol outside normal working hours, 182 records viewed",
+      "event_type": "web",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.96,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "carol",
+        "what": "viewed admin users list",
+        "where": "10.2.218.64"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3414
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.3641
+        }
+      ],
+      "reason": "The event matches RB-005 criteria for unusual hours (03:52) combined with bulk record access (182 records) from an admin path, which defaults to medium severity pending confirmation of legitimate on-call activity.",
+      "recommended_action": "Contact Carol through a known channel to confirm the activity; if unconfirmed, revoke active sessions and force a password reset with MFA re-enrollment.",
+      "runbook_refs": [
+        "RB-005",
+        "RB-007"
+      ]
+    },
+    {
+      "row": 30,
+      "log_line": "2026-12-17T16:43:46 src=10.1.93.112 type=auth Login for carol failed once (mistyped password), succeeded on retry 26s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.88,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "carol",
+        "what": "login attempt",
+        "where": "10.1.93.112"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.3074
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3336
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful login from the same internal host (10.1.93.112) within seconds indicates a user typo rather than an attack, consistent with RB-006.",
+      "recommended_action": "No action required; close as routine and retain logs for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 31,
+      "log_line": "2026-12-05T11:18:13 src=10.0.148.190 type=web POST /api/v1/orders 201 user=bob order_id=51104",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.08,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "bob",
+        "what": "created an order",
+        "where": "10.0.148.190"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.3986
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4312
+        }
+      ],
+      "reason": "The event represents a standard POST request creating an order with a 201 status code, which aligns with the definition of ordinary web application traffic under RB-007.",
+      "recommended_action": "Close as routine without further action since the path is not administrative and no anomalous volume or errors are present.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 32,
+      "log_line": "2026-12-25T16:56:55 src=10.3.249.160 type=auth User erin logged out of vpn-gw after 452 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.78,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "erin",
+        "what": "logged out",
+        "where": "vpn-gw"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3584
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3747
+        }
+      ],
+      "reason": "The event is a clean logout from a VPN gateway after a standard session duration, which aligns with the definition of a normal login under RB-006 and lacks any indicators of unusual timing or suspicious activity described in RB-005.",
+      "recommended_action": "No action; close as routine and retain for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 33,
+      "log_line": "2026-12-25T10:34:49 src=45.165.250.5 type=auth Accepted publickey for dave on hr-app port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.26,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "dave",
+        "what": "Accepted publickey authentication",
+        "where": "hr-app"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3458
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3563
+        }
+      ],
+      "reason": "The event represents a successful public key authentication for user dave on hr-app, which aligns with the definition of a normal login under RB-006.",
+      "recommended_action": "No action; close as routine and retain the log for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 34,
+      "log_line": "2026-12-08T23:26:31 src=10.1.176.123 type=auth Account walter locked after 8 consecutive bad passwords",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.08,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "locked",
+        "where": "10.1.176.123"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3552
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3673
+        }
+      ],
+      "reason": "The event shows an account lockout after 8 consecutive bad passwords, which aligns with RB-001's definition of repeated failures (5-25) and explicitly lists 'an account lockout' as a medium severity condition.",
+      "recommended_action": "Verify the user's identity out of band before unlocking the account to confirm it was not a result of a successful brute-force attack.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 35,
+      "log_line": "2026-12-29T14:39:52 src=185.218.228.230 type=auth 11 failed password attempts for walter on jump-01 within 6 min; account not locked",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 6.14,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "failed password attempts",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.3133
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3614
+        }
+      ],
+      "reason": "The event shows 11 failed password attempts from an external IP (185.218.228.230) within 6 minutes, which matches the 'burst of 5+ failures' criteria in RB-001 indicating potential credential stuffing or guessing, and exceeds the single failure threshold for a typo.",
+      "recommended_action": "Block or rate-limit the source IP 185.218.228.230 at the perimeter and confirm with user walter that these attempts were not theirs.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 36,
+      "log_line": "2026-12-22T18:39:21 src=10.0.209.245 type=network VPN session established for heidi from Berlin, DE (usual location), assigned 172.16.4.59",
+      "event_type": "network",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.63,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "VPN session established",
+        "where": "10.0.209.245"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.4038
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.4069
+        }
+      ],
+      "reason": "The event is a VPN session established by heidi from Berlin, DE (usual location), which does not match the criteria for malware signatures or unauthorized port scanning defined in RB-004 and RB-002.",
+      "recommended_action": "No immediate action required as this appears to be normal user activity; continue monitoring.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 37,
+      "log_line": "2026-12-13T12:59:40 src=77.166.28.59 type=auth Accepted publickey for bob on hr-app port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.42,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "bob",
+        "what": "publickey authentication accepted",
+        "where": "hr-app"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3399
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.3513
+        }
+      ],
+      "reason": "The event represents a successful public key authentication for user 'bob' on 'hr-app', which aligns with the definition of a normal login under RB-006, especially given the lack of any preceding anomalies or external source indicators.",
+      "recommended_action": "No action; retain the log entry as part of the baseline and periodically verify that key-based authentication is being enforced correctly.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 38,
+      "log_line": "2026-12-23T08:49:23 src=10.0.199.211 type=auth 11 failed password attempts for judy on web-02 within 2 min; account not locked",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.5,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "judy",
+        "what": "failed password attempts",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.326
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3923
+        }
+      ],
+      "reason": "The event shows 11 failed password attempts (a burst of 5+) from a single source against one account without an account lockout, which aligns with the medium severity guidance for repeated failures in RB-001.",
+      "recommended_action": "Confirm with user judy that the attempts were legitimate and block or rate-limit the source IP 10.0.199.211 at the perimeter if it is external.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 39,
+      "log_line": "2026-12-13T08:24:16 src=203.232.146.109 type=web GET /billing/invoices 304 user=walter cached asset revalidated",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.38,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "GET request for /billing/invoices",
+        "where": "203.232.146.109"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4116
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.4388
+        }
+      ],
+      "reason": "The event is a GET request returning 304 for a cached asset revalidated, which matches the definition of ordinary web application traffic under RB-007.",
+      "recommended_action": "Close as routine with no action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 40,
+      "log_line": "2026-12-17T15:50:57 src=10.1.168.23 type=web POST /api/v1/orders 201 user=judy order_id=77561",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.05,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "judy",
+        "what": "POST request to /api/v1/orders",
+        "where": "10.1.168.23"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4396
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.4576
+        }
+      ],
+      "reason": "The event is a POST request to /api/v1/orders returning 201 from an internal IP, which matches the definition of ordinary web application traffic under RB-007 that does not involve sensitive administrative paths or anomalous volume.",
+      "recommended_action": "Close as routine and use this event to build per-user baselines without further investigation.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 41,
+      "log_line": "2026-12-29T14:15:48 src=10.3.86.9 type=auth 21 failed password attempts for mallory.k on db-01 within 9 min; account not locked",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.07,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "mallory.k",
+        "what": "failed password attempts",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2845
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3473
+        }
+      ],
+      "reason": "The event shows 21 failed password attempts within 9 minutes against a single account, which matches the runbook definition of repeated failures (roughly 5-25) indicating potential credential stuffing or guessing.",
+      "recommended_action": "Confirm with user mallory.k that the attempts were legitimate and block or rate-limit the source IP 10.3.86.9 at the perimeter.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 42,
+      "log_line": "2026-12-18T12:53:40 src=203.185.98.181 type=web GET /dashboard 304 user=bob cached asset revalidated",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.66,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "bob",
+        "what": "GET request for /dashboard",
+        "where": "203.185.98.181"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.3323
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4172
+        }
+      ],
+      "reason": "The event is a GET request returning 304 for a cached asset revalidated, which matches RB-007's definition of ordinary web application traffic and is explicitly classified as low severity.",
+      "recommended_action": "Close the event as routine with no further action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 43,
+      "log_line": "2026-12-07T03:24:57 src=10.0.219.227 type=auth Accepted password for peggy on jump-01; user normally active 09:00-17:00",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.74,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "peggy",
+        "what": "password authentication accepted",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3155
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3298
+        }
+      ],
+      "reason": "The successful password authentication for user peggy occurred at 03:24, which falls within the 00:00-05:00 window defined as unusual hours in RB-005, given the user's normal active period is 09:00-17:00.",
+      "recommended_action": "Contact the user through a known channel to confirm if this login was authorized; if unconfirmed, revoke active sessions and force a password reset.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 44,
+      "log_line": "2026-12-06T01:16:24 src=10.3.83.88 type=auth Account peggy locked after 7 consecutive bad passwords",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.18,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "peggy",
+        "what": "account locked",
+        "where": "10.3.83.88"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3586
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3621
+        }
+      ],
+      "reason": "The event shows an account lockout after 7 consecutive bad passwords, which aligns with RB-001's definition of repeated failures (5+) and explicitly lists 'an account lockout' as a medium severity condition.",
+      "recommended_action": "Verify the user's identity out of band before unlocking the account to confirm it was not a result of a successful breach.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 45,
+      "log_line": "2026-12-12T00:32:41 src=91.6.215.211 type=auth User walter logged in successfully to web-02 at an unusual hour from Bucharest, RO (first login from this country)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 4.92,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "logged in successfully",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3224
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3261
+        }
+      ],
+      "reason": "The event matches RB-005 criteria for unusual hours (00:32) and a first-ever login from a new country (Bucharest, RO), which defaults to medium severity per the runbook guidance.",
+      "recommended_action": "Compare against the user's 30-day baseline and contact walter through a known channel to confirm the activity before taking further remediation steps.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 46,
+      "log_line": "2026-12-10T07:17:21 src=10.0.35.40 type=auth Account heidi locked after 8 consecutive bad passwords",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.61,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "locked",
+        "where": "10.0.35.40"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.3746
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3849
+        }
+      ],
+      "reason": "The event shows an account lockout after 8 consecutive failed login attempts, which aligns with RB-006's note that a single failure followed by success is low severity, but RB-001 explicitly assigns medium severity to repeated failures (5-25) and account lockouts.",
+      "recommended_action": "Verify the user's identity out of band before unlocking the account at 10.0.35.40.",
+      "runbook_refs": [
+        "RB-001",
+        "RB-006"
+      ]
+    },
+    {
+      "row": 47,
+      "log_line": "2026-12-24T15:52:04 src=10.1.32.170 type=auth User walter logged out of db-01 after 145 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.27,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "logged out",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3065
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3161
+        }
+      ],
+      "reason": "The event is a clean logout after a standard session duration with no indicators of unusual hours, unfamiliar locations, or privilege escalation per RB-006.",
+      "recommended_action": "No action required; retain the log for baseline correlation and continue monitoring.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 48,
+      "log_line": "2026-12-13T12:04:13 src=10.2.54.169 type=auth Login for walter failed once (mistyped password), succeeded on retry 30s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.82,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "login attempt",
+        "where": "10.2.54.169"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.297
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3011
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful login from the same internal host (10.2.54.169) within seconds indicates a user typo rather than an attack, consistent with RB-006.",
+      "recommended_action": "No action required; close as routine and retain logs for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 49,
+      "log_line": "2026-12-26T09:24:55 src=10.3.56.53 type=web GET /help/faq 304 user=oscar cached asset revalidated",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.26,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "oscar",
+        "what": "GET request for /help/faq returned 304",
+        "where": "10.3.56.53"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.3892
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4356
+        }
+      ],
+      "reason": "The event is a GET request returning 304 for /help/faq, which matches RB-007's definition of ordinary web application traffic (cached asset revalidated) and not an administrative path or high-volume scraping signal.",
+      "recommended_action": "Close as routine with no further action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 50,
+      "log_line": "2026-12-10T14:10:29 src=10.0.244.186 type=network VPN session established for ivan from Berlin, DE (usual location), assigned 172.16.2.131",
+      "event_type": "network",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.17,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "VPN session established",
+        "where": "10.0.244.186"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3849
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.3861
+        }
+      ],
+      "reason": "The event is a VPN session established by an internal user from their usual location, which does not match the criteria for malware signatures (RB-004) or unauthorized port scanning (RB-002).",
+      "recommended_action": "Log the event as routine activity and continue monitoring.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 51,
+      "log_line": "2026-12-23T13:13:43 src=10.2.129.127 type=web POST /api/v1/orders 201 user=ivan order_id=16658",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.63,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "created an order",
+        "where": "10.2.129.127"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.4483
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.4815
+        }
+      ],
+      "reason": "The event shows user ivan successfully creating an order via a POST request returning 201, which matches the definition of ordinary web application traffic under RB-007.",
+      "recommended_action": "Close as routine with no further action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 52,
+      "log_line": "2026-12-26T00:05:18 src=77.207.124.79 type=auth User oscar logged in successfully to jump-01 at an unusual hour from Pune, IN (first login from this country)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 4.93,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "oscar",
+        "what": "logged in successfully",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.303
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3568
+        }
+      ],
+      "reason": "The event matches RB-005 criteria for unusual hours (00:05) and a first-ever login from a new country (Pune, IN), which defaults to medium severity per the runbook guidance.",
+      "recommended_action": "Compare against the user's 30-day baseline and contact oscar through a known channel to confirm the activity before taking further remediation steps.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 53,
+      "log_line": "2026-12-19T14:02:01 src=10.1.129.156 type=auth Accepted publickey for alice on vpn-gw port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.01,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "alice",
+        "what": "Accepted publickey authentication",
+        "where": "vpn-gw"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3323
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.3967
+        }
+      ],
+      "reason": "The event represents a successful public key authentication for user alice on the VPN gateway, which aligns with the definition of a normal login under RB-006.",
+      "recommended_action": "No action; retain the log as baseline data and verify periodically that MFA and key enforcement are active.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 54,
+      "log_line": "2026-12-09T15:40:53 src=10.2.41.96 type=network VPN session established for oscar from Toronto, CA (usual location), assigned 172.16.4.181",
+      "event_type": "network",
+      "true_severity": "low",
+      "predicted_severity": "medium",
+      "correct": false,
+      "seconds": 5.81,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "oscar",
+        "what": "VPN session established",
+        "where": "10.2.41.96"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.4186
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.421
+        }
+      ],
+      "reason": "The event matches RB-005 criteria for unusual hours (15:40 is outside the 09:00-17:00 baseline) but originates from a known location and IP, lacking the additional indicators of account takeover required to escalate severity.",
+      "recommended_action": "Contact oscar through a known channel to confirm the activity before taking any remediation steps.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 55,
+      "log_line": "2026-12-02T08:37:30 src=10.1.14.247 type=network VPN session established for carol from Toronto, CA (usual location), assigned 172.16.1.154",
+      "event_type": "network",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.45,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "carol",
+        "what": "VPN session established",
+        "where": "10.1.14.247"
+      },
+      "retrieved": [
+        {
+          "id": "RB-002",
+          "distance": 0.3989
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4057
+        }
+      ],
+      "reason": "The event is a standard VPN session established by an authorized user from their usual location, which does not match the reconnaissance or malware indicators defined in RB-002 or RB-004.",
+      "recommended_action": "No immediate action is required as this activity aligns with normal operational behavior.",
+      "runbook_refs": [
+        "RB-002"
+      ]
+    },
+    {
+      "row": 56,
+      "log_line": "2026-12-21T14:58:17 src=10.3.162.210 type=network IDS: TCP SYN scan detected, ports 3306,5432,6379,27017 probed on 8 hosts in 65s",
+      "event_type": "network",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 5.45,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "unknown",
+        "what": "TCP SYN scan detected",
+        "where": "10.3.162.210"
+      },
+      "retrieved": [
+        {
+          "id": "RB-002",
+          "distance": 0.1966
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3545
+        }
+      ],
+      "reason": "The event matches RB-002 criteria for a high-severity port scan because an unknown source probed multiple sensitive database ports across eight internal hosts, indicating reconnaissance that precedes exploitation.",
+      "recommended_action": "Isolate the scanning host (10.3.162.210) from the network and preserve logs to hunt for follow-on exploitation attempts.",
+      "runbook_refs": [
+        "RB-002"
+      ]
+    },
+    {
+      "row": 57,
+      "log_line": "2026-12-25T09:54:43 src=45.21.177.137 type=auth Account trent locked after 10 consecutive bad passwords",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.02,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "trent",
+        "what": "locked",
+        "where": "unknown"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3575
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3615
+        }
+      ],
+      "reason": "The event shows an account lockout after 10 consecutive bad passwords, which aligns with RB-001's definition of repeated failures (5-25) and explicitly states that an account lockout carries medium severity.",
+      "recommended_action": "Verify the user's identity out of band before unlocking the account to confirm the lockout was not caused by a successful breach.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 58,
+      "log_line": "2026-12-18T08:05:59 src=77.85.208.125 type=web GET /help/faq 200 28816B user=peggy ua=Chrome/131.0 rt=96ms",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.51,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "peggy",
+        "what": "GET request to /help/faq",
+        "where": "77.85.208.125"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4077
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.4105
+        }
+      ],
+      "reason": "The event is a standard GET request to /help/faq returning 200 with a normal browser user-agent and response time, which matches the definition of ordinary web application traffic in RB-007.",
+      "recommended_action": "Close as routine with no further action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 59,
+      "log_line": "2026-12-29T12:15:03 src=10.1.224.147 type=auth Login for carol failed once (mistyped password), succeeded on retry 10s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.75,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "carol",
+        "what": "login attempt",
+        "where": "10.1.224.147"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2981
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3265
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful retry from the same internal host (10.1.224.147) within seconds indicates a user typo rather than an attack, consistent with RB-006.",
+      "recommended_action": "No action required; log the event for baseline correlation and continue monitoring.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 60,
+      "log_line": "2026-12-30T09:36:43 src=103.203.101.20 type=auth Failed password for invalid user test on web-02 port 22 ssh2 (attempt 27 from this source)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.04,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "test",
+        "what": "failed login attempt",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.27
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3396
+        }
+      ],
+      "reason": "The log shows 27 failed login attempts from a single external source against an invalid user 'test', which exceeds the burst threshold of 5+ failures defined in RB-001 as indicative of password guessing or spraying.",
+      "recommended_action": "Block or rate-limit the source IP 103.203.101.20 at the perimeter and verify no successful logins have occurred from this source.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 61,
+      "log_line": "2026-12-30T18:41:04 src=10.1.136.188 type=auth User heidi logged in successfully to db-01 via SSO (MFA ok, Edge/131.0)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.29,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "logged in successfully",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.29
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3646
+        }
+      ],
+      "reason": "The event represents a successful SSO login with MFA from an internal host (10.1.136.188) matching the baseline definition of normal activity, as no unusual hours, new countries, or privilege changes are indicated.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 62,
+      "log_line": "2026-12-15T17:36:06 src=10.0.137.56 type=auth User ivan logged out of db-01 after 188 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.52,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "logged out",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3292
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3424
+        }
+      ],
+      "reason": "The event is a successful logout after an 188-minute session during standard business hours (17:36), which does not match the 'unusual hours' criteria or 'failed logins' patterns defined in the runbooks.",
+      "recommended_action": "No immediate action is required as this represents normal user activity; continue monitoring.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 63,
+      "log_line": "2026-12-09T14:08:42 src=10.2.117.82 type=auth Login for carol failed once (mistyped password), succeeded on retry 5s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.81,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "carol",
+        "what": "login attempt",
+        "where": "10.2.117.82"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.3
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3279
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful retry from the same internal host (10.2.117.82) within seconds indicates a user typo rather than an attack, consistent with RB-006.",
+      "recommended_action": "No action required; log the event for baseline correlation and continue monitoring.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 64,
+      "log_line": "2026-12-08T11:12:34 src=10.3.35.110 type=auth Login for frank failed once (mistyped password), succeeded on retry 22s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.76,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "frank",
+        "what": "login attempt",
+        "where": "10.3.35.110"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2709
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3014
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful login from the same internal host (10.3.35.110) within seconds indicates a user typo rather than an attack, consistent with RB-006.",
+      "recommended_action": "No action required; close as routine and retain logs for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 65,
+      "log_line": "2026-12-27T00:39:09 src=10.3.171.31 type=web GET /admin/users 200 user=grace outside normal working hours, 278 records viewed",
+      "event_type": "web",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 6.28,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "grace",
+        "what": "viewed admin users page",
+        "where": "10.3.171.31"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.3399
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3412
+        }
+      ],
+      "reason": "The event involves access to a sensitive administrative path (/admin/users) with a high record count (278 records) occurring outside normal working hours, which aligns with the escalation criteria in RB-005 and the specific warning in RB-007 regarding bulk reads at night.",
+      "recommended_action": "Contact user grace through a known channel to confirm if this activity was authorized; if unconfirmed, revoke active sessions and force a password reset.",
+      "runbook_refs": [
+        "RB-007",
+        "RB-005"
+      ]
+    },
+    {
+      "row": 66,
+      "log_line": "2026-12-26T11:09:01 src=10.0.62.253 type=auth User walter logged in successfully to web-02 via SSO (MFA ok, Edge/131.0)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.97,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "logged in successfully",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.2775
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3687
+        }
+      ],
+      "reason": "The event represents a successful SSO login with MFA from an internal host (10.0.62.253) matching the RB-006 definition of normal authentication, with no indicators of unusual hours or unfamiliar locations.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 67,
+      "log_line": "2026-12-05T18:19:05 src=10.1.30.144 type=auth User trent added self to group Domain Admins without change ticket",
+      "event_type": "auth",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 5.26,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "trent",
+        "what": "added self to group Domain Admins",
+        "where": "10.1.30.144"
+      },
+      "retrieved": [
+        {
+          "id": "RB-003",
+          "distance": 0.3676
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.4091
+        }
+      ],
+      "reason": "The user 'trent' successfully added themselves to the privileged group 'Domain Admins' without a change ticket, which matches the definition of successful privilege escalation in RB-003.",
+      "recommended_action": "Revoke the added rights, reset the account's credentials and sessions, open an incident, capture the full process tree, and confirm with the user and their manager whether the action was sanctioned.",
+      "runbook_refs": [
+        "RB-003"
+      ]
+    },
+    {
+      "row": 68,
+      "log_line": "2026-12-10T11:14:01 src=10.1.102.86 type=web POST /api/v1/orders 201 user=ivan order_id=19099",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.07,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "POST request to /api/v1/orders",
+        "where": "10.1.102.86"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.4616
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.471
+        }
+      ],
+      "reason": "The event is a standard POST request creating an order (status 201) from a known user to a typical API endpoint, which matches the definition of ordinary web application traffic in RB-007.",
+      "recommended_action": "Close as routine and use this event to update per-user and per-endpoint baselines.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 69,
+      "log_line": "2026-12-08T08:27:31 src=10.2.171.175 type=auth 18 failed password attempts for frank on jump-01 within 4 min; account not locked",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 6.37,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "frank",
+        "what": "failed password attempts",
+        "where": "jump-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2899
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3494
+        }
+      ],
+      "reason": "The event shows 18 failed password attempts (a burst exceeding the 5+ threshold) within 4 minutes, which aligns with RB-001's definition of repeated failures indicating potential credential stuffing or guessing, but no account lockout or successful breach has occurred yet.",
+      "recommended_action": "Confirm with frank that the attempts were legitimate, block or rate-limit the source IP 10.2.171.175 at the perimeter, and verify that no subsequent login succeeded.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 70,
+      "log_line": "2026-12-16T11:50:30 src=10.3.48.26 type=auth User dave logged in successfully to build-03 via SSO (MFA ok, Safari/18.1)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.57,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "dave",
+        "what": "logged in successfully",
+        "where": "build-03"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.2903
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.366
+        }
+      ],
+      "reason": "The event represents a successful SSO login with MFA from an expected source, matching the definition of a normal baseline authentication in RB-006.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 71,
+      "log_line": "2026-12-22T11:49:18 src=10.0.218.61 type=web POST /api/v1/orders 201 user=dave order_id=59823",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.8,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "dave",
+        "what": "created an order",
+        "where": "10.0.218.61"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4439
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.4516
+        }
+      ],
+      "reason": "The event represents a standard POST request creating an order with a 201 status code, which aligns with the definition of ordinary web application traffic under RB-007.",
+      "recommended_action": "Close as routine without further action since the path is not administrative and no anomalous volume or errors are present.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 72,
+      "log_line": "2026-12-28T18:27:19 src=10.0.156.247 type=endpoint EDR: hash of setup_helper.dll matches known Trojan.GenericKD.4721 sample; outbound connection to 203.106.108.68:4444 observed",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 6.16,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "setup_helper.dll",
+        "what": "matched known Trojan.GenericKD.4721 sample and established outbound connection",
+        "where": "10.0.156.247, 203.106.108.68:4444"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3101
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.3559
+        }
+      ],
+      "reason": "The EDR matched a known Trojan signature and observed an outbound connection to port 4444, which RB-004 explicitly defines as an active-compromise incident requiring immediate isolation.",
+      "recommended_action": "Immediately isolate the host 10.0.156.247 from the network, preserve memory and disk for forensics, and open a high-priority incident.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 73,
+      "log_line": "2026-12-18T11:58:54 src=10.0.116.36 type=auth User victor logged out of hr-app after 396 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.39,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "victor",
+        "what": "logged out",
+        "where": "hr-app"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.2838
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.325
+        }
+      ],
+      "reason": "The event is a successful logout after a standard session duration with no evidence of failed logins or unusual timing per RB-001 and RB-005, so it does not meet the criteria for medium or high severity.",
+      "recommended_action": "No immediate action is required as this represents normal user activity.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 74,
+      "log_line": "2026-12-25T03:16:53 src=45.240.9.192 type=auth User bob logged in successfully to hr-app at an unusual hour from Sao Paulo, BR (first login from this country)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.15,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "bob",
+        "what": "logged in successfully",
+        "where": "hr-app"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.2785
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3531
+        }
+      ],
+      "reason": "The event matches RB-005 criteria for unusual hours (03:16) and a first-ever login from a new country (Sao Paulo), which defaults to medium severity per the runbook guidance.",
+      "recommended_action": "Compare against the user's 30-day baseline, contact Bob through a known channel to confirm the activity, and if unconfirmed, revoke active sessions and force a password reset with MFA re-enrollment.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 75,
+      "log_line": "2026-12-21T09:01:47 src=10.2.62.59 type=auth User erin logged in successfully to web-02 via SSO (MFA ok, Chrome/131.0)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.95,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "erin",
+        "what": "logged in successfully",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3227
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3593
+        }
+      ],
+      "reason": "The event represents a successful SSO login with MFA from an internal host (10.2.62.59) to web-02, which aligns with the definition of a normal baseline login under RB-006.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 76,
+      "log_line": "2026-12-01T02:19:48 src=10.3.137.193 type=web GET /admin/users 200 user=heidi outside normal working hours, 289 records viewed",
+      "event_type": "web",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.66,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "viewed admin users list",
+        "where": "10.3.137.193"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3601
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.3814
+        }
+      ],
+      "reason": "The event matches RB-005 criteria for bulk record access (289 records) from an admin page during unusual hours (02:19), which defaults to medium severity pending confirmation of legitimate on-call activity.",
+      "recommended_action": "Contact Heidi through a known channel to confirm the activity; if unconfirmed, revoke active sessions and force a password reset with MFA re-enrollment.",
+      "runbook_refs": [
+        "RB-005",
+        "RB-007"
+      ]
+    },
+    {
+      "row": 77,
+      "log_line": "2026-12-23T04:40:55 src=203.251.52.224 type=network Firewall: 300 connection attempts to sequential ports on mail-01 from single source, most rejected",
+      "event_type": "network",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 6.28,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "unknown",
+        "what": "connection attempts to sequential ports",
+        "where": "mail-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-002",
+          "distance": 0.3063
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3376
+        }
+      ],
+      "reason": "The event matches RB-002 criteria for a port scan (sequential ports from a single source with mostly rejected attempts) originating from an external IP, which the runbook defines as high severity because reconnaissance precedes intrusion.",
+      "recommended_action": "Block the source IP 203.251.52.224 at the firewall and review logs to confirm no probed ports accepted a connection.",
+      "runbook_refs": [
+        "RB-002"
+      ]
+    },
+    {
+      "row": 78,
+      "log_line": "2026-12-22T09:43:56 src=10.2.196.166 type=web POST /api/v1/orders 201 user=mallory.k order_id=24621",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.97,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "mallory.k",
+        "what": "POST request to /api/v1/orders",
+        "where": "10.2.196.166"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.4257
+        },
+        {
+          "id": "RB-007",
+          "distance": 0.4329
+        }
+      ],
+      "reason": "The event is a standard POST request creating an order (status 201) from a known user to a typical API endpoint, matching the definition of ordinary web application traffic in RB-007.",
+      "recommended_action": "Close as routine without further investigation.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 79,
+      "log_line": "2026-12-04T14:44:19 src=10.3.241.71 type=auth User walter added self to group Domain Admins without change ticket",
+      "event_type": "auth",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 5.14,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "walter",
+        "what": "added self to group Domain Admins",
+        "where": "10.3.241.71"
+      },
+      "retrieved": [
+        {
+          "id": "RB-003",
+          "distance": 0.359
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3781
+        }
+      ],
+      "reason": "The user walter added themselves to the Domain Admins group without a change ticket, which matches the definition of privilege escalation in RB-003 and constitutes a successful breach of the authorization model.",
+      "recommended_action": "Revoke the added rights, reset the account's credentials and sessions, open an incident, and confirm with the user and their manager whether the action was sanctioned.",
+      "runbook_refs": [
+        "RB-003"
+      ]
+    },
+    {
+      "row": 80,
+      "log_line": "2026-12-03T18:55:15 src=10.3.30.243 type=auth User heidi logged in successfully to web-01 via SSO (MFA ok, Chrome/131.0)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.98,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "logged in successfully",
+        "where": "web-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3143
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3958
+        }
+      ],
+      "reason": "The event is a successful SSO login with MFA from an internal host (10.3.30.243) matching the user's expected environment, which aligns with the baseline definition of RB-006.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 81,
+      "log_line": "2026-12-24T15:35:45 src=10.3.143.4 type=auth User dave logged in successfully to web-02 via SSO (MFA ok, Firefox/133.0)",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.01,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "dave",
+        "what": "logged in successfully",
+        "where": "web-02"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.2902
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3544
+        }
+      ],
+      "reason": "The event represents a successful SSO login with MFA from an internal host (10.3.143.4) matching the baseline definition of normal activity, with no indicators of unusual hours, new locations, or privilege escalation.",
+      "recommended_action": "No action required; retain the log for baseline correlation and periodic pipeline health verification.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 82,
+      "log_line": "2026-12-29T18:29:09 src=10.2.35.65 type=auth User ivan logged out of build-03 after 469 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.46,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "ivan",
+        "what": "logged out",
+        "where": "build-03"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3633
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3634
+        }
+      ],
+      "reason": "The event is a clean logout after a standard session duration with no indicators of compromise or policy violations, matching the baseline definition in RB-006.",
+      "recommended_action": "No action; retain the log for baseline correlation and periodic verification of logging pipeline health.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 83,
+      "log_line": "2026-12-29T09:49:27 src=10.1.45.207 type=auth Login for victor failed once (mistyped password), succeeded on retry 8s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.39,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "victor",
+        "what": "login attempt",
+        "where": "10.1.45.207"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2484
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3051
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful retry from the same source is consistent with a mistyped password per RB-001, and there is no evidence of unusual timing or external sources per RB-005.",
+      "recommended_action": "No immediate action required as the event resolved successfully without indicating a security breach.",
+      "runbook_refs": [
+        "RB-001",
+        "RB-005"
+      ]
+    },
+    {
+      "row": 84,
+      "log_line": "2026-12-03T14:06:22 src=185.135.22.187 type=web GET /help/faq 200 71084B user=dave ua=Edge/131.0 rt=52ms",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.67,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "dave",
+        "what": "GET request to /help/faq",
+        "where": "185.135.22.187"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4246
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.4341
+        }
+      ],
+      "reason": "The event is a standard GET request to /help/faq returning 200 with a normal user-agent and response time, matching the definition of ordinary web application traffic in RB-007.",
+      "recommended_action": "Close as routine with no further action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 85,
+      "log_line": "2026-12-21T00:49:41 src=10.0.193.9 type=auth Accepted password for heidi on vpn-gw; user normally active 09:00-17:00",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.3,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "Accepted password",
+        "where": "vpn-gw"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3484
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.4034
+        }
+      ],
+      "reason": "The event shows a successful VPN login for user heidi at 00:49, which falls outside their documented normal active hours of 09:00-17:00, matching the criteria for RB-005 Unusual hours.",
+      "recommended_action": "Contact the user through a known channel to confirm if this login was authorized; if unconfirmed, revoke active sessions and force a password reset.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 86,
+      "log_line": "2026-12-20T13:42:54 src=10.0.184.232 type=auth User judy logged out of mail-01 after 351 min session",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.49,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "judy",
+        "what": "logged out",
+        "where": "mail-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3518
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3558
+        }
+      ],
+      "reason": "The event is a clean logout from an internal host (mail-01) with no indicators of unusual timing, unfamiliar location, or suspicious activity per RB-006.",
+      "recommended_action": "No action; close as routine and retain the log for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 87,
+      "log_line": "2026-12-09T23:37:48 src=10.2.251.27 type=auth 12 failed password attempts for judy on vpn-gw within 7 min; account not locked",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.29,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "judy",
+        "what": "failed password attempts",
+        "where": "vpn-gw"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.3363
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3718
+        }
+      ],
+      "reason": "The event shows 12 failed password attempts within 7 minutes from a single source, which matches the runbook definition of repeated failures (5-25) indicating potential credential stuffing or guessing.",
+      "recommended_action": "Confirm with user judy that the attempts were legitimate and block or rate-limit the source IP 10.2.251.27 at the perimeter if it is external.",
+      "runbook_refs": [
+        "RB-001"
+      ]
+    },
+    {
+      "row": 88,
+      "log_line": "2026-12-29T09:56:15 src=10.1.112.215 type=web GET /billing/invoices 200 40451B user=alice ua=Safari/18.1 rt=351ms",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 5.17,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "alice",
+        "what": "GET request to /billing/invoices",
+        "where": "10.1.112.215"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4403
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.466
+        }
+      ],
+      "reason": "The event is a standard GET request to /billing/invoices returning 200 with a normal user-agent and response time, which aligns with RB-007's definition of ordinary web application traffic that does not require action unless the path is administrative or volume is anomalous.",
+      "recommended_action": "Close as routine without further investigation or alerting.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 89,
+      "log_line": "2026-12-23T01:45:13 src=45.212.208.85 type=auth User victor logged in successfully to build-03 at an unusual hour from Lagos, NG (first login from this country)",
+      "event_type": "auth",
+      "true_severity": "medium",
+      "predicted_severity": "medium",
+      "correct": true,
+      "seconds": 5.04,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "victor",
+        "what": "logged in successfully",
+        "where": "build-03"
+      },
+      "retrieved": [
+        {
+          "id": "RB-005",
+          "distance": 0.3039
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3531
+        }
+      ],
+      "reason": "The event matches RB-005 criteria for unusual hours (01:45) and a first-ever login from a new country (Lagos, NG), which defaults to medium severity per the runbook guidance.",
+      "recommended_action": "Contact user victor through a known channel to confirm the activity before taking further remediation steps.",
+      "runbook_refs": [
+        "RB-005"
+      ]
+    },
+    {
+      "row": 90,
+      "log_line": "2026-12-27T02:25:31 src=10.0.147.163 type=endpoint Process python3 spawned by bob attempted token impersonation to obtain SYSTEM on db-01",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "medium",
+      "correct": false,
+      "seconds": 5.99,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "bob",
+        "what": "attempted token impersonation",
+        "where": "db-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3723
+        },
+        {
+          "id": "RB-001",
+          "distance": 0.3734
+        }
+      ],
+      "reason": "The event describes a token impersonation attempt by bob on db-01, which does not match the specific criteria for RB-004 (malware signature detection) or RB-001 (failed login bursts), and lacks sufficient context to confirm an active compromise or successful credential theft per the provided runbooks.",
+      "recommended_action": "Investigate the specific token impersonation mechanism and verify if bob's account activity aligns with normal behavior before escalating.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 91,
+      "log_line": "2026-12-08T21:53:55 src=10.0.195.174 type=endpoint EDR: hash of readme.hta matches known Win32/Qakbot.AZ sample; outbound connection to 185.20.89.121:4444 observed",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 6.32,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "unknown",
+        "what": "outbound connection to malicious IP",
+        "where": "185.20.89.121:4444"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.3121
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.3224
+        }
+      ],
+      "reason": "The EDR detected a known Win32/Qakbot.AZ malware hash paired with an outbound connection to port 4444, which RB-004 explicitly defines as an active-compromise incident.",
+      "recommended_action": "Immediately isolate the host 10.0.195.174 from the network, block the C2 destination 185.20.89.121:4444, and open a high-priority incident to investigate the delivery path and reset credentials.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 92,
+      "log_line": "2026-12-15T02:38:02 src=10.3.188.84 type=endpoint AV: Mimikatz credential dumper signature matched in Q4_bonus.xlsm on web-01; quarantine succeeded",
+      "event_type": "endpoint",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 5.51,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "Q4_bonus.xlsm",
+        "what": "credential dumper signature matched and quarantined",
+        "where": "web-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-004",
+          "distance": 0.248
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3732
+        }
+      ],
+      "reason": "The event matches RB-004 criteria for a credential dumper signature (Mimikatz) detected in a macro-enabled workbook, which carries high severity due to the potential for active compromise even if quarantined successfully.",
+      "recommended_action": "Confirm quarantine success and immediately isolate host web-01 from the network while preserving memory and disk for forensic analysis before resetting exposed credentials.",
+      "runbook_refs": [
+        "RB-004"
+      ]
+    },
+    {
+      "row": 93,
+      "log_line": "2026-12-17T17:27:13 src=203.102.159.103 type=web GET /admin/users 200 58222B user=victor ua=Chrome/131.0 rt=138ms",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "medium",
+      "correct": false,
+      "seconds": 6.42,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "victor",
+        "what": "GET request to /admin/users",
+        "where": "203.102.159.103"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.3523
+        },
+        {
+          "id": "RB-005",
+          "distance": 0.3681
+        }
+      ],
+      "reason": "The event involves access to an administrative path (/admin/users) by user 'victor' from IP 203.102.159.103, which triggers the exception in RB-007 requiring verification of role and job fit, while the timestamp (17:27) does not indicate unusual hours per RB-005.",
+      "recommended_action": "Confirm that user 'victor' holds the necessary administrative role and that this access aligns with their job responsibilities before closing as routine.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 94,
+      "log_line": "2026-12-14T17:04:24 src=10.3.135.66 type=web GET /billing/invoices 304 user=alice cached asset revalidated",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.03,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "alice",
+        "what": "GET request",
+        "where": "/billing/invoices"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4012
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.4534
+        }
+      ],
+      "reason": "The event is a GET request returning status 304 for /billing/invoices by user alice, which matches the definition of ordinary web application traffic under RB-007.",
+      "recommended_action": "Close as routine with no immediate action required.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 95,
+      "log_line": "2026-12-06T09:00:45 src=10.2.11.251 type=network IDS: TCP SYN scan detected, ports 22,23,80,443,3389 probed on 38 hosts in 42s",
+      "event_type": "network",
+      "true_severity": "high",
+      "predicted_severity": "high",
+      "correct": true,
+      "seconds": 5.74,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "unknown",
+        "what": "TCP SYN scan detected",
+        "where": "10.2.11.251"
+      },
+      "retrieved": [
+        {
+          "id": "RB-002",
+          "distance": 0.1915
+        },
+        {
+          "id": "RB-004",
+          "distance": 0.3495
+        }
+      ],
+      "reason": "The event matches RB-002 criteria for a TCP SYN scan probing multiple ports across many hosts, and since the source is unknown (not confirmed as an authorized scanner), it is treated as high severity reconnaissance preceding potential intrusion.",
+      "recommended_action": "Block the source IP 10.2.11.251 at the firewall, isolate the host if internal, and hunt for follow-on exploitation attempts on the probed ports.",
+      "runbook_refs": [
+        "RB-002"
+      ]
+    },
+    {
+      "row": 96,
+      "log_line": "2026-12-18T08:53:23 src=10.1.110.34 type=auth Accepted publickey for bob on mail-01 port 22 ssh2",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.95,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "bob",
+        "what": "publickey authentication accepted",
+        "where": "mail-01"
+      },
+      "retrieved": [
+        {
+          "id": "RB-006",
+          "distance": 0.3206
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.3605
+        }
+      ],
+      "reason": "The event represents a successful public key authentication for user 'bob' on an internal host, which aligns with the definition of a normal login under RB-006.",
+      "recommended_action": "No action; retain the log entry as part of the baseline and periodically verify that MFA and key-based enforcement are active.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 97,
+      "log_line": "2026-12-12T08:57:22 src=10.1.174.65 type=auth Login for dave failed once (mistyped password), succeeded on retry 27s later",
+      "event_type": "auth",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.69,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "dave",
+        "what": "login attempt",
+        "where": "10.1.174.65"
+      },
+      "retrieved": [
+        {
+          "id": "RB-001",
+          "distance": 0.2774
+        },
+        {
+          "id": "RB-006",
+          "distance": 0.3292
+        }
+      ],
+      "reason": "A single failed login attempt followed by a successful login from the same internal host (10.1.174.65) within seconds indicates a user typo rather than an attack, consistent with RB-006.",
+      "recommended_action": "No action required; close as routine and retain logs for baseline correlation.",
+      "runbook_refs": [
+        "RB-006"
+      ]
+    },
+    {
+      "row": 98,
+      "log_line": "2026-12-14T13:25:44 src=10.1.49.109 type=web GET /api/v1/orders 200 89577B user=frank ua=Safari/18.1 rt=219ms",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.53,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "frank",
+        "what": "GET request to /api/v1/orders",
+        "where": "10.1.49.109"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4195
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.4339
+        }
+      ],
+      "reason": "The event matches RB-007 criteria for ordinary web application traffic as it is a GET request returning 200 with a normal browser user-agent and typical response time, involving no sensitive administrative paths or anomalous volume.",
+      "recommended_action": "Close the event as routine without further action.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    },
+    {
+      "row": 99,
+      "log_line": "2026-12-06T10:56:26 src=10.2.200.240 type=web GET /api/v1/orders 200 88606B user=heidi ua=Safari/18.1 rt=93ms",
+      "event_type": "web",
+      "true_severity": "low",
+      "predicted_severity": "low",
+      "correct": true,
+      "seconds": 4.84,
+      "attempts": 1,
+      "error": null,
+      "facts": {
+        "who": "heidi",
+        "what": "GET request to /api/v1/orders",
+        "where": "10.2.200.240"
+      },
+      "retrieved": [
+        {
+          "id": "RB-007",
+          "distance": 0.4398
+        },
+        {
+          "id": "RB-002",
+          "distance": 0.446
+        }
+      ],
+      "reason": "The event matches RB-007 criteria for ordinary web application traffic as it is a GET request to /api/v1/orders returning 200 with a normal browser user-agent and typical response time, which constitutes routine context rather than a finding.",
+      "recommended_action": "No action required; close the event as routine.",
+      "runbook_refs": [
+        "RB-007"
+      ]
+    }
+  ]
+}
