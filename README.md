@@ -52,39 +52,28 @@ Full reports: [`results/eval_v1.md`](results/eval_v1.md),
   raw log line
   "2026-12-27T02:25:31 src=10.0.147.163 type=endpoint Process python3
    spawned by bob attempted token impersonation to obtain SYSTEM on db-01"
-        │
-        ▼
-  ┌───────────────────────────────────────────┐
-  │ step 1  EXTRACT          qwen3.5:9b       │   who / what / where, as JSON.
-  │                                           │   Severity is never mentioned here, so
-  │   who   : bob                             │   the parse can't smuggle in a verdict.
-  │   what  : token impersonation             │
-  │   where : db-01                           │
-  └───────────────────────────────────────────┘
-        │  facts become the retrieval query, not the raw line
-        ▼
-  ┌───────────────────────────────────────────┐
-  │ step 2  RETRIEVE    nomic-embed-text      │   top-k nearest runbook entries from
-  │                     + Chroma (on disk)    │   8 SOC runbooks, cosine distance.
-  │                                           │
-  │   RB-004 Malware signature        0.3745  │
-  │   RB-003 Privilege escalation     0.3791  │ ← the one that matters
-  │   RB-008 Data exfiltration        0.3818  │
-  └───────────────────────────────────────────┘
-        │  facts + raw line + retrieved runbook text
-        ▼
-  ┌───────────────────────────────────────────┐
-  │ step 3  CLASSIFY         qwen3.5:9b       │   Severity from the runbooks' own
-  │                                           │   guidance; citations are filtered
-  │   severity : high                         │   against what was actually retrieved,
-  │   reason   : "...matches RB-003's         │   so the model cannot invent an ID.
-  │               definition of privilege     │
-  │               escalation..."              │
-  │   action   : "Determine if escalation     │
-  │               succeeded; revoke rights…"  │
-  │   refs     : ["RB-003"]                   │
-  └───────────────────────────────────────────┘
+        |
+        v
+  +---------------------------+
+  |  step 1   EXTRACT         |
+  +---------------------------+
+        |  facts become the retrieval query, not the raw line
+        v
+  +---------------------------+
+  |  step 2   RETRIEVE        |
+  +---------------------------+
+        |  facts + raw line + retrieved runbook text
+        v
+  +---------------------------+
+  |  step 3   CLASSIFY        |
+  +---------------------------+
 ```
+
+| step | runs on | output | note |
+| --- | --- | --- | --- |
+| step 1  EXTRACT | `qwen3.5:9b` | `who   : bob`<br>`what  : token impersonation`<br>`where : db-01` | who / what / where, as JSON. Severity is never mentioned here, so the parse can't smuggle in a verdict. |
+| step 2  RETRIEVE | `nomic-embed-text` + Chroma (on disk) | `RB-004 Malware signature        0.3745`<br>`RB-003 Privilege escalation     0.3791`  ← the one that matters<br>`RB-008 Data exfiltration        0.3818` | top-k nearest runbook entries from 8 SOC runbooks, cosine distance. |
+| step 3  CLASSIFY | `qwen3.5:9b` | `severity : high`<br>`reason   : "...matches RB-003's definition of privilege escalation..."`<br>`action   : "Determine if escalation succeeded; revoke rights…"`<br>`refs     : ["RB-003"]` | Severity from the runbooks' own guidance; citations are filtered against what was actually retrieved, so the model cannot invent an ID. |
 
 ## Run it from a fresh clone
 
